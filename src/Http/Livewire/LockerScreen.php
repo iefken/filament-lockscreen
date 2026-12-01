@@ -59,14 +59,13 @@ class LockerScreen extends SimplePage
      */
     public function mount(): void
     {
+        // The panel this lock screen belongs to; the default panel only when there is none.
+        $panel = filament()->getCurrentPanel() ?? filament()->getDefaultPanel();
+
         if (! Filament::auth()->check()) {
-            if (filament()->getCurrentPanel()) {
-                redirect()->intended(filament()->getCurrentPanel()->getLoginUrl());
-
-                return;
-            }
-
-            redirect()->intended(filament()->getDefaultPanel()->getLoginUrl());
+            // to(), not intended(): a guest always goes to this panel's login, and
+            // url.intended stays in the session for the redirect after login.
+            redirect()->to($panel->getLoginUrl());
 
             return;
         }
@@ -79,7 +78,7 @@ class LockerScreen extends SimplePage
                 return;
             }
 
-            redirect()->intended(filament()->getDefaultPanel()->getPath());
+            redirect()->intended($panel->getPath());
 
             return;
         }
