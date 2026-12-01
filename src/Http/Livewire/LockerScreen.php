@@ -62,17 +62,26 @@ class LockerScreen extends SimplePage
         if (! Filament::auth()->check()) {
             if (filament()->getCurrentPanel()) {
                 redirect()->intended(filament()->getCurrentPanel()->getLoginUrl());
+
+                return;
             }
 
             redirect()->intended(filament()->getDefaultPanel()->getLoginUrl());
+
+            return;
         }
 
-        if (! session()->has('lockscreen')) {
+        // After an unlock the session keeps 'lockscreen' => false, so check the value, not the key.
+        if (! session()->get('lockscreen')) {
             if (session()->has('url.intended')) {
                 redirect()->intended();
+
+                return;
             }
 
             redirect()->intended(filament()->getDefaultPanel()->getPath());
+
+            return;
         }
 
     }
